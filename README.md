@@ -6,7 +6,7 @@ A native macOS menu bar utility for inspecting power input, system load, AC adap
 
 1. [Download the latest release](https://github.com/refonzy/wattdock/releases/latest) for your Mac's architecture (Apple Silicon: arm64).
 2. Open the DMG and drag WattDock.app to Applications, or extract the ZIP and move WattDock.app to Applications.
-3. Open WattDock. The dashboard opens in a normal window on launch. Click the lightning icon in the menu bar to reopen it.
+3. Open WattDock. The dashboard opens in a simple normal window on launch. The menu bar lightning icon reopens it. Select Settings to choose the main reading, show or hide the graph, electrical details, physical ports and USB device list, or configure the watt alert. Preferences are saved locally.
 
 The release is ad-hoc signed, not Apple notarized. macOS may block a downloaded app; it can instead be built locally from the source with Apple's Command Line Tools.
 
@@ -16,13 +16,13 @@ macOS 13+ (Apple Silicon recommended; this first release is tested on M2). Insta
 
 ```bash
 bash scripts/build.sh
-open build/v0.1.1/WattDock.app
+open build/v0.1.2/WattDock.app
 ```
 
-The build runs built-in parser and state tests and creates a ZIP and DMG. Version 0.1.1 also passed a real visible-window and status-item smoke test on M2. Run the optional UI test from a logged-in macOS desktop with `build/v0.1.1/WattDock.app/Contents/MacOS/WattDock --ui-smoke-test`. To capture a non-sensitive JSON snapshot:
+The build runs built-in parser and state tests and creates a ZIP and DMG. Version 0.1.2 passed a real visible-window, settings transition and status-item smoke test on M2. Run the optional UI test from a logged-in macOS desktop with `build/v0.1.2/WattDock.app/Contents/MacOS/WattDock --ui-smoke-test`. To capture a non-sensitive JSON snapshot:
 
 ```bash
-build/v0.1.1/WattDock.app/Contents/MacOS/WattDock --diagnose
+build/v0.1.2/WattDock.app/Contents/MacOS/WattDock --diagnose
 ```
 
 ## What each reading means

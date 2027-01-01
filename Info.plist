@@ -5,9 +5,10 @@
 <key>CFBundleDisplayName</key><string>WattDock</string>
 <key>CFBundleIdentifier</key><string>com.refonzy.wattdock</string>
 <key>CFBundleExecutable</key><string>WattDock</string>
+<key>CFBundleIconFile</key><string>WattDock.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.1</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>0.1.2</string>
+<key>CFBundleVersion</key><string>3</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><false/>
 <key>NSHighResolutionCapable</key><true/>
