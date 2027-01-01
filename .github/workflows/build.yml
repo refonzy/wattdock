@@ -14,4 +14,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: WattDock-build
-          path: build/WattDock-*.zip
+          path: |
+            build/v*/WattDock-*.zip
+            build/v*/WattDock-*.dmg

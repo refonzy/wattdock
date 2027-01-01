@@ -2,7 +2,6 @@ import AppKit
 import SwiftUI
 import Combine
 import UserNotifications
-import ServiceManagement
 
 private func watts(_ value: Double?) -> String {
     guard let value else { return "—" }
@@ -206,7 +205,7 @@ struct Dashboard: View {
                     Spacer()
                     Button("Quit") { NSApplication.shared.terminate(nil) }.keyboardShortcut("q")
                 }.buttonStyle(.borderless)
-                Text("v0.1.0 • Local only • No privileged helper").font(.caption2).foregroundStyle(.secondary)
+                Text("v0.1.1 • Local only • No privileged helper").font(.caption2).foregroundStyle(.secondary)
             }.padding(16)
         }.frame(width:395,height:625)
     }
@@ -218,9 +217,10 @@ struct Dashboard: View {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var item: NSStatusItem?
+    private var window: NSWindow?
     private let model = DashboardModel()
-    private let popover = NSPopover()
     private var subscriptions = Set<AnyCancellable>()
+    private let smokeTest = CommandLine.arguments.contains("--ui-smoke-test")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let status = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
@@ -228,26 +228,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         status.button?.image = NSImage(systemSymbolName:"bolt.fill",accessibilityDescription:"WattDock")
         status.button?.imagePosition = .imageLeading
         status.button?.target = self
-        status.button?.action = #selector(toggle)
-        popover.contentViewController = NSHostingController(rootView:Dashboard(model:model))
-        popover.behavior = .transient
-        popover.contentSize = NSSize(width:395,height:625)
+        status.button?.action = #selector(showDashboard)
         model.$reading.combineLatest(model.$mode,model.$threshold)
             .sink { [weak self] reading, mode, threshold in
                 let metric = mode == "Input" ? reading.inputWatts : reading.loadWatts
-                let title = metric == nil ? "W —" : watts(metric)
-                self?.item?.button?.title = title
+                self?.item?.button?.title = metric == nil ? "W —" : watts(metric)
                 self?.item?.button?.contentTintColor = (metric ?? -1) >= threshold ? .systemOrange : nil
                 self?.item?.button?.toolTip = "WattDock • \(mode == "Input" ? "Estimated input" : "Estimated system load")"
             }.store(in:&subscriptions)
-    }
-
-    @objc private func toggle() {
-        if popover.isShown { popover.performClose(nil) }
-        else if let button = item?.button {
-            popover.show(relativeTo:button.bounds,of:button,preferredEdge:.minY)
+        showDashboard()
+        if smokeTest {
+            DispatchQueue.main.asyncAfter(deadline:.now() + 2) { [weak self] in
+                guard let self, let window = self.window, window.isVisible,
+                      window.contentViewController != nil, self.item?.button != nil else {
+                    fputs("WattDock UI smoke test failed: visible window or status item missing.\n",stderr)
+                    exit(1)
+                }
+                print("WattDock UI smoke test passed: dashboard visible and status item available.")
+                fflush(stdout)
+                NSApplication.shared.terminate(nil)
+            }
         }
     }
+
+    @objc private func showDashboard() {
+        if window == nil {
+            let controller = NSHostingController(rootView: Dashboard(model:model))
+            let win = NSWindow(contentRect:NSRect(x:0,y:0,width:415,height:670),
+                               styleMask:[.titled,.closable,.miniaturizable,.resizable],
+                               backing:.buffered,defer:false)
+            win.contentViewController = controller
+            win.title = "WattDock"
+            win.minSize = NSSize(width:395,height:400)
+            win.isReleasedWhenClosed = false
+            win.center()
+            window = win
+        }
+        window?.makeKeyAndOrderFront(nil)
+        NSApplication.shared.activate(ignoringOtherApps:true)
+    }
+
+    func applicationShouldHandleReopen(_ sender:NSApplication, hasVisibleWindows flag:Bool) -> Bool {
+        showDashboard()
+        return true
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { false }
 }
 
 if CommandLine.arguments.contains("--self-test") {
@@ -262,7 +287,7 @@ if CommandLine.arguments.contains("--diagnose") {
 }
 MainActor.assumeIsolated {
     let app = NSApplication.shared
-    app.setActivationPolicy(.accessory)
+    app.setActivationPolicy(.regular)
     let delegate = AppDelegate()
     app.delegate = delegate
     withExtendedLifetime(delegate) { app.run() }

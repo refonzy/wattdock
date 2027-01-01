@@ -2,12 +2,22 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ARCH="${ARCH:-$(uname -m)}"
-mkdir -p "build/WattDock.app/Contents/MacOS"
-cp Info.plist "build/WattDock.app/Contents/"
+VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Info.plist)
+OUTPUT="build/v${VERSION}"
+APP="$OUTPUT/WattDock.app"
+mkdir -p "$APP/Contents/MacOS"
+cp Info.plist "$APP/Contents/"
 xcrun swiftc -O -swift-version 5 -target "${ARCH}-apple-macos13.0" \
   -framework AppKit -framework SwiftUI -framework IOKit -framework UserNotifications \
-  Sources/PowerMonitor.swift Sources/main.swift -o "build/WattDock.app/Contents/MacOS/WattDock"
-codesign --force --sign - "build/WattDock.app"
-"build/WattDock.app/Contents/MacOS/WattDock" --self-test
-ditto -c -k --sequesterRsrc --keepParent "build/WattDock.app" "build/WattDock-0.1.0-${ARCH}.zip"
-printf '\nBuilt build/WattDock.app and build/WattDock-0.1.0-%s.zip\n' "$ARCH"
+  Sources/PowerMonitor.swift Sources/main.swift -o "$APP/Contents/MacOS/WattDock"
+codesign --force --sign - "$APP"
+codesign --verify --strict "$APP"
+"$APP/Contents/MacOS/WattDock" --self-test
+ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUTPUT/WattDock-${VERSION}-${ARCH}.zip"
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+ditto "$APP" "$STAGE/WattDock.app"
+ln -s /Applications "$STAGE/Applications"
+hdiutil create -quiet -ov -volname "WattDock ${VERSION}" -srcfolder "$STAGE" -format UDZO "$OUTPUT/WattDock-${VERSION}-${ARCH}.dmg"
+hdiutil verify "$OUTPUT/WattDock-${VERSION}-${ARCH}.dmg" >/dev/null
+printf '\nBuilt %s\n' "$OUTPUT"
