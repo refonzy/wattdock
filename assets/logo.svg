@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="WattDock logo, a lightning bolt inside a USB-C port">
+  <defs>
+    <linearGradient id="tile" x1="160" y1="100" x2="860" y2="920" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#143D43"/>
+      <stop offset="1" stop-color="#0A232A"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="390" y1="344" x2="620" y2="710" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D9FFF5"/>
+      <stop offset="1" stop-color="#68E4C2"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="220" fill="url(#tile)"/>
+  <rect x="68" y="68" width="888" height="888" rx="216" fill="none" stroke="#8BE5CC" stroke-opacity=".22" stroke-width="5"/>
+  <rect x="214" y="350" width="596" height="324" rx="162" fill="#092229" stroke="#80E9CC" stroke-width="31"/>
+  <path d="M552 287 371 540h137l-40 197 186-257H517z" fill="url(#bolt)" stroke="#0B272D" stroke-width="11" stroke-linejoin="round" paint-order="stroke fill"/>
+</svg>

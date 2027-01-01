@@ -1,4 +1,4 @@
-# WattDock
+# <img src="assets/logo.svg" alt="WattDock" width="72" align="absmiddle"> WattDock
 
 A native macOS menu bar utility for inspecting power input, system load, AC adapter capacity, and connected USB devices. Written in Swift with AppKit, SwiftUI and read-only IOKit queries. No extra runtime, network access, administrator service, or kernel extension.
 
